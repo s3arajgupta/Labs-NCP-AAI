@@ -3,7 +3,7 @@
 ## Hardware / Environment Requirements
 
 | Requirement | Details |
-|---|---|
+| --- | --- |
 | GPU required? | No |
 | Works on CPU laptop? | Yes |
 | Internet required? | Yes |
@@ -100,6 +100,7 @@ load_dotenv()
 ```
 
 **Security rules:**
+
 - Never commit API keys to version control.
 - Add `.env` to your `.gitignore`.
 - Never paste keys into shared documents or chat.
@@ -146,12 +147,12 @@ Back on the model page at build.nvidia.com:
 
 Confirm each of the following before proceeding:
 
-- [ ] You can sign in to build.nvidia.com
-- [ ] You have generated an API key starting with `nvapi-`
-- [ ] `echo $NVIDIA_API_KEY` in your terminal prints your key (not blank)
-- [ ] The curl command in Step 7 returns a valid JSON response with a model-generated message
-- [ ] You have tested at least one model in the web playground
-- [ ] You understand your free tier limits
+- [x] You can sign in to build.nvidia.com
+- [x] You have generated an API key starting with `nvapi-`
+- [x] `echo $NVIDIA_API_KEY` in your terminal prints your key (not blank)
+- [x] The curl command in Step 7 returns a valid JSON response with a model-generated message
+- [x] You have tested at least one model in the web playground
+- [x] You understand your free tier limits
 
 ### Expected Successful Output (Step 7 curl)
 
@@ -180,6 +181,7 @@ Confirm each of the following before proceeding:
 ```
 
 Key indicators of success:
+
 - `"finish_reason": "stop"` means the model completed naturally.
 - `usage` shows token counts — this is what you are billed for.
 - The response `id` and `created` timestamp confirm the request was processed.
@@ -193,6 +195,7 @@ Key indicators of success:
 **Symptom**: You registered but never received the verification email.
 
 **Fix**:
+
 - Check your spam/junk folder.
 - Try a different email provider (some corporate email filters block automated messages).
 - Wait 10-15 minutes — NVIDIA's email system can have delays during peak times.
@@ -203,6 +206,7 @@ Key indicators of success:
 **Symptom**: You generated a key but API calls return `401 Unauthorized`.
 
 **Fix**:
+
 - Wait 2-5 minutes. New keys can take a short time to propagate across NVIDIA's infrastructure.
 - Verify the key is correctly copied (no leading/trailing whitespace).
 - Try generating a new key if the issue persists after 10 minutes.
@@ -212,6 +216,7 @@ Key indicators of success:
 **Symptom**: Browser cannot reach `build.nvidia.com` or `integrate.api.nvidia.com`. curl hangs or returns a connection error.
 
 **Fix**:
+
 - If on a corporate or university network, check if outbound HTTPS to `*.nvidia.com` is blocked.
 - Try on a personal network or hotspot to confirm.
 - If you must use the restricted network, contact your IT department to allowlist `build.nvidia.com` and `integrate.api.nvidia.com`.
@@ -221,6 +226,7 @@ Key indicators of success:
 **Symptom**: HTTP 429 response: `Too Many Requests`.
 
 **Fix**:
+
 - Wait 60 seconds and retry.
 - Reduce the frequency of your requests.
 - Check your remaining credits on the dashboard.
@@ -231,6 +237,7 @@ Key indicators of success:
 **Symptom**: `echo $NVIDIA_API_KEY` prints nothing, or prints the literal string `nvapi-your-key-here`.
 
 **Fix**:
+
 - Confirm you added the export to the correct shell profile file (`~/.zshrc` for macOS default, `~/.bashrc` for most Linux).
 - Confirm you ran `source ~/.zshrc` (or equivalent) after editing.
 - Confirm there are no extra quotes or spaces: it should be `export NVIDIA_API_KEY="nvapi-abc123..."`.
@@ -241,6 +248,7 @@ Key indicators of success:
 **Symptom**: HTTP 404 or unexpected HTML response.
 
 **Fix**:
+
 - The correct base URL for API calls is `https://integrate.api.nvidia.com/v1/`.
 - Do not use `https://build.nvidia.com` as the API endpoint — that is the web UI.
 - Confirm the full path: `https://integrate.api.nvidia.com/v1/chat/completions`.
@@ -250,6 +258,7 @@ Key indicators of success:
 **Symptom**: `command not found: curl` or TLS errors.
 
 **Fix**:
+
 - macOS: curl is pre-installed. If missing, install via `brew install curl`.
 - Linux: `sudo apt install curl` (Debian/Ubuntu) or `sudo yum install curl` (RHEL/CentOS).
 - Windows: use WSL or install curl via `winget install curl`.
