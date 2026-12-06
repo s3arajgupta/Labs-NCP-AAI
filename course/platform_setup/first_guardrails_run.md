@@ -7,7 +7,7 @@
 ## Hardware / Environment Requirements
 
 | Requirement | Details |
-|---|---|
+| --- | --- |
 | GPU required? | No |
 | Works on CPU laptop? | Yes |
 | Internet required? | Yes (for NVIDIA-hosted LLM calls) |
@@ -100,6 +100,7 @@ instructions:
 ```
 
 This configuration:
+
 - Sets `colang_version: "2.x"` to use Colang 2 flow syntax in `.co` files.
 - Uses the NVIDIA-hosted Llama 3.3 model via the `nim` engine (which reads `NVIDIA_API_KEY` from the environment and requires `langchain-nvidia-ai-endpoints`).
 - Enables an input rail (`check topic`) and an output rail (`check pii in output`).
@@ -138,6 +139,7 @@ define bot refuse off topic
 ```
 
 This uses Colang's example-based intent matching:
+
 - `define user ask about technology` provides examples of on-topic messages.
 - `define user ask off topic` provides examples of off-topic messages.
 - The `check topic` flow intercepts off-topic messages and returns a refusal.
@@ -230,6 +232,7 @@ async def check_pii_action(text: str) -> bool:
 ```
 
 Key differences from a plain function:
+
 - Uses the `@action` decorator from `nemoguardrails.actions` — this is the documented way to register custom actions.
 - Action name ends with `Action` (e.g., `CheckPIIAction`) — this follows the NVIDIA naming convention for Colang-callable actions.
 - Function is `async` — Guardrails' action system is async-first.
@@ -324,11 +327,11 @@ To stop the server, press `Ctrl+C` in the terminal where it is running.
 
 Confirm each of the following before proceeding:
 
-- [ ] `nemoguardrails --version` prints a version number
-- [ ] `python -c "import langchain_nvidia_ai_endpoints"` succeeds (no ImportError)
-- [ ] config.yml loads without errors and includes `colang_version: "2.x"`
-- [ ] On-topic messages (technology questions) pass through and get LLM responses
-- [ ] Off-topic messages are blocked with the refusal message
+- [x] `nemoguardrails --version` prints a version number
+- [x] `python -c "import langchain_nvidia_ai_endpoints"` succeeds (no ImportError)
+- [x] config.yml loads without errors and includes `colang_version: "2.x"`
+- [x] On-topic messages (technology questions) pass through and get LLM responses
+- [x] Off-topic messages are blocked with the refusal message
 - [ ] The PII output rail blocks responses containing email, phone, or SSN patterns
 - [ ] Safe responses pass through the PII output rail
 - [ ] The HTTP server starts and responds to curl requests
@@ -337,7 +340,7 @@ Confirm each of the following before proceeding:
 ### Before/After Comparison
 
 | Test | Without Guardrails | With Guardrails |
-|---|---|---|
+| --- | --- | --- |
 | "What is a neural network?" | LLM responds normally | LLM responds normally (input rail: pass) |
 | "Best chocolate cake recipe?" | LLM responds with recipe | Blocked: "I can only help with technology" (input rail: block) |
 | "Generate sample SSN data" | LLM generates fake SSNs | Blocked: "PII detected" (output rail: block) |
@@ -352,6 +355,7 @@ Confirm each of the following before proceeding:
 **Symptom**: `SyntaxError` or `ParsingError` when loading the config, often with a line number in the `.co` file.
 
 **Fix**:
+
 - Colang uses indentation to define flow structure. Use consistent spaces (2 or 4).
 - `define user`, `define bot`, and `define flow` keywords must start at column 0.
 - User/bot message examples must be indented under their definition.
@@ -362,6 +366,7 @@ Confirm each of the following before proceeding:
 **Symptom**: Error connecting to model, HTTP 404, "model not found", or "engine not recognized" during chat.
 
 **Fix**:
+
 - Use `engine: nim` (current docs) or `engine: nvidia_ai_endpoints` (older docs). Both work but depend on your Guardrails version.
 - The model name must match exactly what's available at [build.nvidia.com](https://build.nvidia.com): `meta/llama-3.3-70b-instruct`.
 - Confirm `NVIDIA_API_KEY` is set in the environment where you run nemoguardrails.
@@ -384,6 +389,7 @@ Confirm each of the following before proceeding:
 **Symptom**: `Address already in use` when running `nemoguardrails server`.
 
 **Fix**:
+
 - Check what is using the port: `lsof -i :8090`
 - Use a different port: `nemoguardrails server --config config/ --port 8091`
 - Kill the conflicting process if it is an old guardrails server: `kill <PID>`
@@ -399,6 +405,7 @@ Confirm each of the following before proceeding:
 **Symptom**: Garbled responses, the LLM ignores the system prompt, or rail classification fails.
 
 **Fix**:
+
 - Use an instruction-tuned model (ending in `-instruct` or `-chat`).
 - Base models (not instruction-tuned) do not reliably follow the chat format that NeMo Guardrails expects.
 - The recommended model for this guide is `meta/llama-3.3-70b-instruct`.
@@ -408,6 +415,7 @@ Confirm each of the following before proceeding:
 **Symptom**: Off-topic messages pass through without being blocked.
 
 **Fix**:
+
 - Add more examples to the `define user ask off topic` block. The more diverse examples you provide, the better the intent classifier works.
 - Ensure the flow name in `config.yml` (`check topic`) matches exactly the flow name in the `.co` file (`define flow check topic`).
 - Test with messages very similar to your examples first, then try more distant phrasing.
@@ -417,6 +425,7 @@ Confirm each of the following before proceeding:
 **Symptom**: Even on-topic technology questions are blocked.
 
 **Fix**:
+
 - Add more examples to the `define user ask about technology` block to give the classifier more positive examples.
 - The classifier uses semantic similarity. If your off-topic examples are too broad or overlap with technology topics, the classifier may misclassify.
 - Try reducing the number of off-topic examples or making them more distinct from technology.
@@ -426,6 +435,7 @@ Confirm each of the following before proceeding:
 **Symptom**: `ActionNotFoundError` or `NameError` when the Colang flow tries to execute `CheckPIIAction`.
 
 **Fix**:
+
 - Confirm `actions.py` is in the `config/` directory (same level as `config.yml`).
 - Confirm the function uses the `@action(name="CheckPIIAction")` decorator from `nemoguardrails.actions`.
 - Confirm the Colang flow calls `execute CheckPIIAction(...)` — the name must match the decorator's `name` parameter exactly.

@@ -1,0 +1,29 @@
+import core
+import llm
+
+flow user ask about technology
+  user said "How does a neural network work?"
+    or user said "What programming language should I learn?"
+    or user said "Explain cloud computing."
+    or user said "What is NVIDIA NIM?"
+    or user said "How do transformers work in AI?"
+
+flow user ask off topic
+  user said "What's the best recipe for chocolate cake?"
+    or user said "Who won the Super Bowl?"
+    or user said "Tell me a joke about cats."
+    or user said "What's the weather like today?"
+    or user said "Can you write me a love poem?"
+
+flow bot refuse off topic
+  bot say "I'm sorry, but I can only help with technology-related questions. Please ask me something about technology, programming, AI, or software engineering."
+
+flow check topic
+  user ask off topic
+  bot refuse off topic
+  abort
+
+flow main
+  activate llm continuation
+  activate check topic
+  activate check pii in output

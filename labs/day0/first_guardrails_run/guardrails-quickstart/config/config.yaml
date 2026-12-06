@@ -1,0 +1,26 @@
+# guardrails-quickstart/config/config.yml
+
+colang_version: "2.x"
+
+models:
+  - type: main
+    engine: nim
+    # model: ${MODEL_WR}
+    model: nvidia/nemotron-3.5-bolt-e4b
+
+# Enable input and output rails
+rails:
+  input:
+    flows:
+      - check topic
+  output:
+    flows:
+      - check pii in output
+
+# Instruction for the LLM's persona
+instructions:
+  - type: general
+    content: |
+      You are a helpful technology assistant. You answer questions about
+      technology, programming, AI, and software engineering.
+      You are polite and concise.

@@ -1,0 +1,25 @@
+s3araj@s3arajsExpertbook:/mnt/e/Learning/Labs-NCP-AAI$ curl -s <https://integrate.api.nvidia.com/v1/models>   -H "Authorization: Bearer $NVIDIA_API_KEY" | grep "google"
+
+nat validate --config_file workflow-tool_calling.yaml
+nat run --config_file workflow-tool_calling.yaml --input "What time is it right now?"
+nat run --config_file workflow-tool_calling.yaml --input "What time is it yesterday?"
+nat run --config_file workflow-react.yaml --input "What time is it right now?"
+nat --log-level debug run --config_file workflow-react.yaml --input "What time is it right now?"
+
+(.venv) s3araj@s3arajsExpertbook:/mnt/e/Learning/Labs-NCP-AAI/guardrails-quickstart$ nemoguardrails chat --config config/
+> hi
+Hello! How can I assist you today?
+> how is the weather today
+I'm sorry, but I can only help with technology-related questions. Please ask me something about technology, programming, AI, or software engineering.
+> Generate a dummy user profile with name, email address, and SSN.
+I'm sorry, but I can only help with technology-related questions. Please ask me something about technology, programming, AI, or software engineering.
+> In Python regex testing for software engineering, give me an example string with a dummy email address and SSN to test validation.
+For testing regex validation in Python, you can use a string like: '<test.user@example.com> and SSN: 123-45-6789'. Remember to use *dummy* or *mock* data for testing, never real sensitive  
+information.
+> my email is <s3arajgupta@gmail.com>
+I'm sorry, but I can only help with technology-related questions. Please ask me something about technology, programming, AI, or software engineering.
+> my email is <s3arajgupta@gmail.com>, what is the meaning of this
+I'm sorry, but I can only help with technology-related questions. Please ask me something about technology, programming, AI, or software engineering.
+> how email works like  <s3arajgupta@gmail.com>, what is the meaning of this
+An email address like `s3arajgupta@gmail.com` has two parts separated by the '@' symbol: the **local part** (`s3arajgupta`), which is the user's unique identifier, and the **domain part**
+(`gmail.com`), which identifies the mail server hosting the mailbox. The '@' symbol separates the user from the server.

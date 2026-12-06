@@ -1,0 +1,8 @@
+import core
+
+flow check pii in output
+  bot started saying $bot_message
+  $has_pii = await check_pii_action(text=$bot_message)
+  if $has_pii
+    bot say "I cannot share responses containing personally identifiable information (PII)."
+    abort

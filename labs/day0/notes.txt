@@ -96,3 +96,42 @@ Observe differences in performance of 2 different models:
 Response quality and style
 Token efficiency (same content, fewer tokens = more efficient)
 Latency (different models have different inference speeds)
+
+#################
+first_nat_workflow.md
+
+Before running nat run, handle $CHAT_MODEL (nvidia/nemotron-3.5-lightning-30b-a3b), since Nemotron 3.5 spends tokens on internal reasoning before invoking tools or writing its answer:
+
+Which one to pick for your NCP-AAI labs
+Use google/gemma-3-12b-it as your default for agentic workflows, tool/function calling, structured outputs, and multi-step reasoning—it handles complex system prompts much more reliably without the overthinking loops you saw with Nemotron.
+Use google/gemma-3-4b-it for lightweight sub-agents, fast classification/routing steps, or high-volume batch calls where speed matters more than deep reasoning.
+
+Your workflow.yaml was written using an outdated or hallucinated schema (type: instead of _type:, inline source:, top-level agents:, and entry_agent:).
+In NVIDIA NeMo Agent Toolkit (nvidia-nat 1.9.0), every component uses _type (with a leading underscore), there is no top-level agents: block, and a built-in current_datetime tool is already included—no inline Python source: is needed.
+
+#################
+first_guardrails_run.md
+
+NeMo Guardrails is NVIDIA's open-source toolkit for adding programmable safety, topical, and execution boundaries around LLM applications. Instead of hoping a system prompt keeps an LLM on track, Guardrails puts a deterministic/programmable interception layer between the user and the LLM to inspect, route, or block inputs, outputs, and tool calls.
+How NeMo Guardrails Works (The Pipeline)
+When a user sends a message to a Guardrails-wrapped app, it flows through up to five rail stages:
+Input Rails: Check the user's message before the main LLM sees it (e.g., jailbreak detection, off-topic blocking).
+Dialog Rails: Steer multi-turn conversation paths using Colang flows and canonical user intents.
+Retrieval Rails: Filter or sanitize chunks pulled from a vector database in RAG pipelines.
+Execution Rails: Gate custom Python actions or tool calls before and after they run.
+Output Rails: Inspect the LLM's generated response before returning it to the user (e.g., PII redaction, hallucination checks, policy compliance).
+
+Colang is NVIDIA's domain-specific modeling language (similar to Python in indentation) used to write conversational flows and rail logic inside .co files.
+type: main: Designates the primary LLM used to generate responses and evaluate rail prompts. (You can also configure separate specialized models here, such as type: embeddings for semantic matching or dedicated safety models like llama-guard.)
+engine: nim: Routes inference calls through NVIDIA NIM endpoints using langchain-nvidia-ai-endpoints and your NVIDIA_API_KEY environment variable.
+rails.input.flows: Runs flow check topic (defined in topics.co) on every incoming user prompt. If the prompt is off-topic (e.g., asking for medical advice instead of tech), the flow can immediately refuse it without ever calling the main LLM.
+rails.output.flows: Runs flow check pii in output (defined in output_rails.co) after the LLM generates its reply—typically calling a Python @action in actions.py (or a secondary LLM check) to block or redact emails, SSNs, or API keys before the user sees them.
+instructions: Injects the base system prompt / persona that governs how the main LLM answers allowed, on-topic requests.
+
+config.yml registers the LLM, persona, and the names of active flows (check topic, check pii in output).
+topics.co implements flow check topic.
+output_rails.co implements flow check pii in output.
+actions.py provides any custom Python @action functions (such as regex PII detectors or external API checks) invoked inside those .co flows.
+
+model: meta/llama-3.3-70b-instruct: Specifies the NIM model ID.
+Deployment tiers: NeMo Guardrails supports two modes. Library mode (used in this guide and all labs): pip install nemoguardrails langchain-nvidia-ai-endpoints + NVIDIA_API_KEY + NVIDIA-hosted models — runs on a CPU laptop. Microservice mode (advanced/optional): NGC container deployment requiring Docker, NGC API key, potentially GPU for Safety NIM models, and Kubernetes for production. This guide uses library mode exclusively.

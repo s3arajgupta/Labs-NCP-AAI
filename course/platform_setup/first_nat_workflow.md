@@ -3,7 +3,7 @@
 ## Hardware / Environment Requirements
 
 | Requirement | Details |
-|---|---|
+| --- | --- |
 | GPU required? | No |
 | Works on CPU laptop? | Yes |
 | Internet required? | Yes (for NVIDIA-hosted LLM calls) |
@@ -169,6 +169,7 @@ Execution trace:
 ```
 
 This demonstrates the core agent loop:
+
 1. The LLM receives the user query and decides it needs a tool.
 2. The agent framework invokes the tool.
 3. The tool result is passed back to the LLM.
@@ -217,11 +218,13 @@ nat console --config workflow.yaml
 ```
 
 This starts an interactive chat session in your terminal. You can:
+
 - Type messages and see the agent respond
 - Observe tool calls happening in real time
 - Type `exit` or `quit` to end the session
 
 Try these test prompts:
+
 1. "What time is it?" (should trigger the tool)
 2. "Tell me a joke." (should respond without using the tool)
 3. "What is 2 + 2?" (should respond without using the tool)
@@ -233,13 +236,13 @@ Try these test prompts:
 
 Confirm each of the following before proceeding:
 
-- [ ] `import nat` works without errors
-- [ ] `workflow.yaml` is valid and loads without parsing errors
-- [ ] The agent calls `get_current_time` when asked for the time
-- [ ] The agent returns a natural language response that includes the time
-- [ ] The execution trace shows the tool call and result
-- [ ] You have run both `tool_calling` and `react` agent types and observed the trace differences
-- [ ] The NAT console allows interactive chat
+- [x] `import nat` works without errors
+- [x] `workflow.yaml` is valid and loads without parsing errors
+- [x] The agent calls `get_current_time` when asked for the time
+- [x] The agent returns a natural language response that includes the time
+- [x] The execution trace shows the tool call and result
+- [x] You have run both `tool_calling` and `react` agent types and observed the trace differences
+- [x] The NAT console allows interactive chat
 
 ### Expected Successful Output (Step 5)
 
@@ -261,6 +264,7 @@ Execution trace:
 **Symptom**: Import errors, missing attributes, or `ModuleNotFoundError` for submodules.
 
 **Fix**:
+
 - Check the installed version: `pip show nvidia-nat`
 - Ensure you have the latest compatible version: `pip install --upgrade nvidia-nat`
 - If you have conflicting packages, use a clean virtual environment.
@@ -271,6 +275,7 @@ Execution trace:
 **Symptom**: Error message like `NVIDIA_API_KEY environment variable is not set` or `Authentication failed`.
 
 **Fix**:
+
 - Confirm the variable is exported: `echo $NVIDIA_API_KEY`
 - If using a virtual environment, you may need to re-export the variable after activating it.
 - Confirm the key is valid by testing with a direct curl call (see the NIM API Call guide).
@@ -280,6 +285,7 @@ Execution trace:
 **Symptom**: `yaml.scanner.ScannerError` or `yaml.parser.ParserError` with a line/column number.
 
 **Fix**:
+
 - YAML is indentation-sensitive. Use spaces, never tabs.
 - Use exactly 2 spaces per indentation level (consistent throughout the file).
 - The pipe `|` for multi-line strings requires the content to be indented relative to the key.
@@ -290,6 +296,7 @@ Execution trace:
 **Symptom**: Config loads but agent behaves unexpectedly (e.g., system prompt is empty, tools list is missing).
 
 **Fix**: This is a subset of YAML syntax errors but more insidious because the file parses without error but produces the wrong structure. Check:
+
 - `tools:` must be a list (items start with `-`)
 - `system_prompt: |` must have the text block indented under it
 - Run `python -c "import yaml, json; print(json.dumps(yaml.safe_load(open('workflow.yaml')), indent=2))"` to see the actual parsed structure.
@@ -299,6 +306,7 @@ Execution trace:
 **Symptom**: Agent says "I don't have access to any tools" or "I cannot call that function".
 
 **Fix**:
+
 - Verify the function name in `tools:` matches exactly the key under `functions:`.
 - Verify the function has a docstring — NAT uses the docstring as the tool description for the LLM.
 - Verify the function has a return type annotation.
@@ -315,6 +323,7 @@ Execution trace:
 **Symptom**: `Address already in use` error when starting the NAT console or server mode.
 
 **Fix**:
+
 - Check what is using the port: `lsof -i :8000` (or whatever port NAT defaults to).
 - Kill the conflicting process or specify a different port: `nat console --config workflow.yaml --port 8001`
 
