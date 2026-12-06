@@ -3,7 +3,7 @@
 ## Hardware / Environment Requirements
 
 | Requirement | Details |
-|---|---|
+| --- | --- |
 | GPU required? | No |
 | Works on CPU laptop? | Yes |
 | Internet required? | Yes |
@@ -246,7 +246,7 @@ print(f"Total tokens: {response.usage.total_tokens}")
 **What each field means:**
 
 | Field | Meaning |
-|---|---|
+| --- | --- |
 | `id` | Unique identifier for this completion request |
 | `model` | The model that actually processed the request (confirms routing) |
 | `finish_reason` | `stop` = model finished naturally; `length` = hit max_tokens limit |
@@ -343,6 +343,7 @@ for model in models:
 ```
 
 Observe differences in:
+
 - Response quality and style
 - Token efficiency (same content, fewer tokens = more efficient)
 - Latency (different models have different inference speeds)
@@ -353,13 +354,13 @@ Observe differences in:
 
 Confirm each of the following before proceeding:
 
-- [ ] curl call returns valid JSON with a model response (Step 2)
-- [ ] Python requests call prints model, response, tokens, and latency (Step 3)
-- [ ] OpenAI client call works with NIM base_url (Step 4)
-- [ ] LangChain NVIDIA call returns a response (Step 5)
-- [ ] You can identify `finish_reason`, token counts, and latency in every response
-- [ ] Temperature 0.0 produces consistent outputs across runs (Step 7)
-- [ ] You have compared at least two different models on the same prompt (Step 8)
+- [x] curl call returns valid JSON with a model response (Step 2)
+- [x] Python requests call prints model, response, tokens, and latency (Step 3)
+- [x] OpenAI client call works with NIM base_url (Step 4)
+- [x] LangChain NVIDIA call returns a response (Step 5)
+- [x] You can identify `finish_reason`, token counts, and latency in every response
+- [x] Temperature 0.0 produces consistent outputs across runs (Step 7)
+- [x] You have compared at least two different models on the same prompt (Step 8)
 
 ### Expected Successful Output (Step 4)
 
@@ -383,6 +384,7 @@ Latency: 1.34s
 **Symptom**: HTTP 404, HTML response, or "page not found".
 
 **Fix**: The correct endpoint is `https://integrate.api.nvidia.com/v1/chat/completions`. Common mistakes:
+
 - Using `build.nvidia.com` (that is the web UI, not the API)
 - Missing `/v1/` in the path
 - Using `http://` instead of `https://`
@@ -398,6 +400,7 @@ Latency: 1.34s
 **Symptom**: HTTP 401 (Unauthorized).
 
 **Fix**:
+
 - The Authorization header must be `Bearer <key>` (with a space after Bearer).
 - Confirm the key starts with `nvapi-`.
 - Check for trailing whitespace or newline characters in the key.
@@ -408,6 +411,7 @@ Latency: 1.34s
 **Symptom**: HTTP 404 or error message like "model not found".
 
 **Fix**: Model names are exact and case-sensitive. Common mistakes:
+
 - `meta/llama-3.3-70b` (missing `-instruct`)
 - `llama-3.3-70b-instruct` (missing `meta/` prefix)
 - Using an old model version that has been deprecated
@@ -419,6 +423,7 @@ Check available models at: `https://build.nvidia.com`
 **Symptom**: Request hangs or returns a timeout error (HTTP 504 or client-side timeout).
 
 **Fix**:
+
 - Reduce `max_tokens` for testing (use 100-200 instead of 4096).
 - Increase client timeout: `requests.post(..., timeout=60)` or `httpx.post(..., timeout=60.0)`.
 - Large generations take longer. For the hosted API, responses over 2000 tokens may take 10-30 seconds depending on load.
@@ -428,6 +433,7 @@ Check available models at: `https://build.nvidia.com`
 **Symptom**: `json.JSONDecodeError` or garbled output.
 
 **Fix**:
+
 - If using curl, ensure the `-d` payload is valid JSON (no trailing commas, proper quoting).
 - Use `curl ... | python -m json.tool` to pretty-print and validate the response.
 - If the response is HTML instead of JSON, you are hitting the wrong URL (see failure case 1).

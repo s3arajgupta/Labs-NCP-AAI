@@ -1,9 +1,9 @@
-// s3araj@s3arajsExpertbook:/mnt/e/Learning/Labs-NCP-AAI$ curl -s https://integrate.api.nvidia.com/v1/chat/completions   -H "Content-Type: application/json"   -H "Authorization: Bearer $NVIDIA_API_KEY"   -d '{
-//     "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-//     "messages": [{"role": "user", "content": "Say hello in one sentence."}],
-//     "max_tokens": 512,
-//     "temperature": 0.7,
-//   }'
+s3araj@s3arajsExpertbook:/mnt/e/Learning/Labs-NCP-AAI$ curl -s https://integrate.api.nvidia.com/v1/chat/completions   -H "Content-Type: application/json"   -H "Authorization: Bearer $NVIDIA_API_KEY"   -d '{
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "messages": [{"role": "user", "content": "Say hello in one sentence."}],
+    "max_tokens": 512,
+    "temperature": 0.7,
+  }'
 {
     "id": "chatcmpl-e53ae416-b63f-428f-9d58-ceadd472c7c1",
     "choices": [
@@ -34,13 +34,14 @@
         }
     }
 }
-// s3araj@s3arajsExpertbook:/mnt/e/Learning/Labs-NCP-AAI$ curl -s https://integrate.api.nvidia.com/v1/chat/completions   -H "Content-Type: application/json"   -H "Authorization: Bearer $NVIDIA_API_KEY"   -d '{
-//     "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-//     "messages": [{"role": "user", "content": "Say hello in one sentence."}],
-//     "max_tokens": 512,
-//     "temperature": 0.7,
-//      "reasoning_effort": "none"
-//   }'
+
+s3araj@s3arajsExpertbook:/mnt/e/Learning/Labs-NCP-AAI$ curl -s https://integrate.api.nvidia.com/v1/chat/completions   -H "Content-Type: application/json"   -H "Authorization: Bearer $NVIDIA_API_KEY"   -d '{
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "messages": [{"role": "user", "content": "Say hello in one sentence."}],
+    "max_tokens": 512,
+    "temperature": 0.7,
+     "reasoning_effort": "none"
+  }'
 {
     "id": "chatcmpl-0f303ed1-9b8e-4762-abf3-9d70e6b20cb6",
     "choices": [
@@ -72,3 +73,26 @@
 }
 "finish_reason": "stop" means the model completed naturally.
 "usage" shows token counts — this is what you are billed for.
+
+curl -s -w "\n\nHTTP Status: %{http_code}\nTotal Time: %{time_total}s\n" \
+  <https://integrate.api.nvidia.com/v1/chat/completions> \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $NVIDIA_API_KEY" \
+  -d '{
+    "model": "'"$CHAT_MODEL"'",
+    "messages": [
+      {"role": "system", "content": "You are a helpful assistant. Be concise."},
+      {"role": "user", "content": "What is NVIDIA NIM in two sentences?"}
+    ],
+    "max_tokens": 100,
+    "temperature": 0.7
+  }'
+
+requests is strictly synchronous (it blocks the thread until the HTTP response finishes and has no async/await support), whereas httpx provides both a synchronous client and a native asynchronous client (httpx.AsyncClient) that lets you await concurrent network calls without blocking an event loop.
+Why this matters for Agentic AI / LLM workflows
+When an agent makes multiple tool calls, runs parallel LLM requests, or streams tokens in an async framework (like FastAPI, LangGraph, or asyncio), requests stalls the entire event loop while waiting on network latency. httpx.AsyncClient frees the loop to process other tasks while waiting for the API to respond.
+
+Observe differences in performance of 2 different models:
+Response quality and style
+Token efficiency (same content, fewer tokens = more efficient)
+Latency (different models have different inference speeds)
